@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b54">
+<meta name="description" content="Offline Punjabi Samaan Record System">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ਸਮਾਨ ਦਾ ਹਿਸਾਬ</title>
+<style>
+:root{--navy:#102b54;--teal:#147b86;--gold:#d6a642;--bg:#f3f5f8;--ink:#182334}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Gurmukhi",sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 16px 15px;text-align:center;position:sticky;top:0;z-index:3;box-shadow:0 2px 10px #0002}
+header h1{margin:0;font-size:25px} header p{margin:4px 0 0;font-size:12px;opacity:.85}
+main{max-width:760px;margin:auto;padding:14px 12px 36px}
+.panel{background:#fff;border-radius:16px;padding:15px;margin:0 0 14px;box-shadow:0 2px 12px #14233a0c}
+h2{font-size:18px;margin:0 0 12px;color:var(--navy)}
+label{display:block;font-size:14px;font-weight:650;margin:9px 0 5px}
+input,textarea{width:100%;border:1px solid #cbd3df;border-radius:10px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);min-width:0}
+textarea{min-height:64px;resize:vertical}
+.grid3{display:grid;grid-template-columns:1.15fr .8fr 1fr;gap:7px;align-items:center}
+.grid3.head{font-size:12px;color:#5b6677;font-weight:700;padding:0 2px 6px}
+.item{padding:9px 0;border-top:1px solid #e8ecf1}
+.itemname{font-weight:700;font-size:14px;line-height:1.35}
+.item input{padding:9px 7px;text-align:center;font-size:15px}
+button{border:0;border-radius:11px;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--navy);color:white;width:100%}
+.secondary{background:#e8eef7;color:var(--navy)}
+.teal{background:var(--teal);color:white;width:100%}
+.danger{background:#fff0f0;color:#a32929}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.actions button{width:100%}
+.small{font-size:12px;color:#657184;line-height:1.5}
+.record{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e9edf2;padding:10px 0}
+.record strong{display:block}
+.record span{font-size:12px;color:#687487}
+.record button{padding:8px 10px;font-size:13px}
+.hidden{display:none!important}
+#status{margin-top:8px;font-size:13px;color:#18734b;min-height:18px}
+footer{text-align:center;color:#7b8491;font-size:11px;padding:8px}
+@media(max-width:420px){.grid3{grid-template-columns:1.05fr .75fr .9fr;gap:5px}.itemname{font-size:12px}.grid3.head{font-size:11px}input{font-size:14px}}
+</style>
+</head>
+<body>
+<header><h1>ਸਮਾਨ ਦਾ ਹਿਸਾਬ</h1><p>ਆਫਲਾਈਨ ਗਾਹਕ ਰਿਕਾਰਡ</p></header>
+<main>
+<section class="panel">
+<h2>ਗਾਹਕ ਦੀ ਜਾਣਕਾਰੀ</h2>
+<label for="customer">ਨਾਮ</label><input id="customer" placeholder="ਗਾਹਕ ਦਾ ਨਾਮ">
+<label for="phone">ਫੋਨ ਨੰਬਰ</label><input id="phone" inputmode="tel" placeholder="ਮੋਬਾਈਲ ਨੰਬਰ">
+<label for="event">ਫੰਕਸ਼ਨ</label><input id="event" placeholder="ਵਿਆਹ / ਪਾਰਟੀ / Other">
+<label for="notes">ਨੋਟ</label><textarea id="notes" placeholder="ਕੋਈ ਹੋਰ ਜਾਣਕਾਰੀ..."></textarea>
+</section>
+<section class="panel">
+<h2>ਸਮਾਨ ਦੀ ਜਾਣਕਾਰੀ</h2>
+<div class="grid3 head"><div>ਸਮਾਨ</div><div>ਮਾਤਰਾ</div><div>ਬਚਿਆ ਸਮਾਨ</div></div>
+<div id="items"></div>
+</section>
+<section class="panel">
+<button class="primary" id="save">ਰਿਕਾਰਡ ਸੇਵ ਕਰੋ</button>
+<div class="actions">
+<button class="secondary" id="image">ਇਮੇਜ ਬਣਾਓ</button>
+<button class="secondary" id="share">WhatsApp / Share</button>
+</div>
+<div class="actions">
+<button class="secondary" id="new">ਨਵਾਂ ਰਿਕਾਰਡ</button>
+<button class="danger" id="clear">ਫਾਰਮ ਖਾਲੀ ਕਰੋ</button>
+</div>
+<div id="status" role="status"></div>
+<p class="small">ਰਿਕਾਰਡ ਇਸ ਫੋਨ ਦੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੇਵ ਰਹਿੰਦੇ ਹਨ। ਇੰਟਰਨੈੱਟ ਬੰਦ ਹੋਣ 'ਤੇ ਵੀ ਐਪ ਵਰਤੀ ਜਾ ਸਕਦੀ ਹੈ। ਬ੍ਰਾਊਜ਼ਰ ਦਾ ਡਾਟਾ ਮਿਟਾਉਣ ਨਾਲ ਸੇਵ ਰਿਕਾਰਡ ਮਿਟ ਸਕਦੇ ਹਨ—ਜ਼ਰੂਰੀ ਰਿਕਾਰਡ ਦੀ ਇਮੇਜ ਸੰਭਾਲ ਕੇ ਰੱਖੋ।</p>
+</section>
+<section class="panel">
+<h2>ਪੁਰਾਣੇ ਰਿਕਾਰਡ</h2><div id="saved"></div>
+</section>
+<footer>Punjabi Samaan Record • Offline-first</footer>
+</main>
+<script>
+const ITEMS=["ਦੇਗੇ","ਚੌਰਸ ਥਾਲ","ਗੋਲ ਥਾਲ","ਚਮਚ","ਗਲਾਸ","ਕੜਛੀਆਂ","ਪਲ੍ਹੇ","ਜੱਗ","ਭੱਠੀ","ਸਟੈਂਡ ਵਾਲੀ ਭੱਠੀ","ਰੋਟੀ ਵਾਲੀ ਭੱਠੀ","ਕੜਾਹੀ","ਖੁਰਚਣਾ","ਕੇਤਲੀ","ਚਾਹ ਵਾਲੀ ਕੇਤਲੀ","ਪਰਾਂਤ","ਦਰੀਆਂ","ਗੱਦੇ","ਚਾਨਣੀ"];
+const $=id=>document.getElementById(id);
+let currentId=null;
+let values=ITEMS.map(()=>({qty:"",left:""}));
+function renderItems(){
+ $("items").innerHTML="";
+ ITEMS.forEach((name,i)=>{
+  const row=document.createElement("div");row.className="grid3 item";
+  const title=document.createElement("div");title.className="itemname";title.textContent=(i+1)+". "+name;
+  const q=document.createElement("input");q.placeholder="—";q.setAttribute("aria-label",name+" ਮਾਤਰਾ");q.value=values[i].qty;
+  const l=document.createElement("input");l.placeholder="—";l.setAttribute("aria-label",name+" ਬਚਿਆ ਸਮਾਨ");l.value=values[i].left;
+  q.addEventListener("input",()=>values[i].qty=q.value);l.addEventListener("input",()=>values[i].left=l.value);
+  row.append(title,q,l);$("items").append(row);
+ });
+}
+function getRecord(){return {id:currentId||String(Date.now()),name:$("customer").value.trim(),phone:$("phone").value.trim(),event:$("event").value.trim(),notes:$("notes").value.trim(),items:ITEMS.map((item,i)=>({item,qty:values[i].qty.trim(),left:values[i].left.trim()})),updated:new Date().toISOString()};}
+function loadRecord(r){currentId=r.id;$("customer").value=r.name||"";$("phone").value=r.phone||"";$("event").value=r.event||"";$("notes").value=r.notes||"";values=ITEMS.map((n,i)=>({qty:r.items?.[i]?.qty||"",left:r.items?.[i]?.left||""}));renderItems();$("status").textContent="ਰਿਕਾਰਡ ਖੋਲ੍ਹਿਆ ਗਿਆ।";}
+function clearForm(){currentId=null;$("customer").value="";$("phone").value="";$("event").value="";$("notes").value="";values=ITEMS.map(()=>({qty:"",left:""}));renderItems();$("status").textContent="ਨਵਾਂ ਖਾਲੀ ਫਾਰਮ ਤਿਆਰ ਹੈ।";}
+function getSaved(){try{return JSON.parse(localStorage.getItem("punjabiSamaanRecords")||"[]")}catch(e){return []}}
+function setSaved(a){localStorage.setItem("punjabiSamaanRecords",JSON.stringify(a));}
+function renderSaved(){
+ const all=getSaved();$("saved").innerHTML="";
+ if(!all.length){$("saved").innerHTML='<p class="small">ਹਾਲੇ ਕੋਈ ਰਿਕਾਰਡ ਸੇਵ ਨਹੀਂ ਹੈ।</p>';return;}
+ all.sort((a,b)=>b.updated.localeCompare(a.updated)).forEach(r=>{
+  const el=document.createElement("div");el.className="record";
+  const info=document.createElement("div");info.style.flex="1";const strong=document.createElement("strong");strong.textContent=r.name||"ਬਿਨਾਂ ਨਾਮ";const span=document.createElement("span");span.textContent=(r.event||"ਫੰਕਸ਼ਨ ਨਹੀਂ")+(r.phone?" • "+r.phone:"");info.append(strong,span);
+  const edit=document.createElement("button");edit.className="secondary";edit.textContent="ਖੋਲ੍ਹੋ";edit.onclick=()=>loadRecord(r);
+  const del=document.createElement("button");del.className="danger";del.textContent="ਮਿਟਾਓ";del.onclick=()=>{if(confirm("ਇਹ ਰਿਕਾਰਡ ਮਿਟਾਉਣਾ ਹੈ?")){setSaved(getSaved().filter(x=>x.id!==r.id));renderSaved();}};
+  el.append(info,edit,del);$("saved").append(el);
+ });
+}
+function save(){const r=getRecord();if(!r.name){$("status").textContent="ਕਿਰਪਾ ਕਰਕੇ ਗਾਹਕ ਦਾ ਨਾਮ ਭਰੋ।";$("customer").focus();return null;}const all=getSaved();const idx=all.findIndex(x=>x.id===r.id);if(idx>=0)all[idx]=r;else all.push(r);setSaved(all);currentId=r.id;renderSaved();$("status").textContent="ਰਿਕਾਰਡ ਫੋਨ ਵਿੱਚ ਸੇਵ ਹੋ ਗਿਆ।";return r;}
+function drawPunjabiImage(r){
+ const W=1240, pad=42, rowH=59, top=470, H=top+ITEMS.length*rowH+185;
+ const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ x.fillStyle="#fffdf7";x.fillRect(0,0,W,H);
+ x.strokeStyle="#c99b3c";x.lineWidth=8;x.strokeRect(18,18,W-36,H-36);
+ x.strokeStyle="#17365f";x.lineWidth=2;x.strokeRect(30,30,W-60,H-60);
+ x.fillStyle="#102b54";roundRect(x,48,48,W-96,112,24);x.fill();
+ x.fillStyle="#fff";x.textAlign="center";x.font="bold 58px 'Noto Sans Gurmukhi', sans-serif";x.fillText("ਸਮਾਨ ਦਾ ਹਿਸਾਬ",W/2,122);
+ x.textAlign="left";x.fillStyle="#152b49";x.font="bold 31px 'Noto Sans Gurmukhi', sans-serif";
+ x.fillText("ਨਾਮ: "+(r.name||""),75,225);x.fillText("ਫੋਨ ਨੰਬਰ: "+(r.phone||""),75,285);x.fillText("ਫੰਕਸ਼ਨ: "+(r.event||""),75,345);
+ const x0=55, col=[500,235,410], y0=395, total=col.reduce((a,b)=>a+b,0);
+ x.fillStyle="#102b54";roundRect(x,x0,y0,total,64,12);x.fill();
+ x.fillStyle="#fff";x.textAlign="center";x.font="bold 29px 'Noto Sans Gurmukhi', sans-serif";
+ x.fillText("ਸਮਾਨ",x0+col[0]/2,y0+43);x.fillText("ਮਾਤਰਾ",x0+col[0]+col[1]/2,y0+43);x.fillText("ਬਚਿਆ ਸਮਾਨ",x0+col[0]+col[1]+col[2]/2,y0+43);
+ x.font="27px 'Noto Sans Gurmukhi', sans-serif";x.textAlign="left";
+ r.items.forEach((it,i)=>{let y=y0+64+i*rowH;x.fillStyle=i%2?"#f1f5fa":"#fff";x.fillRect(x0,y,total,rowH);x.strokeStyle="#24466f";x.lineWidth=1.7;x.strokeRect(x0,y,total,rowH);x.beginPath();x.moveTo(x0+col[0],y);x.lineTo(x0+col[0],y+rowH);x.moveTo(x0+col[0]+col[1],y);x.lineTo(x0+col[0]+col[1],y+rowH);x.stroke();x.fillStyle="#172334";x.fillText(it.item,x0+18,y+39);x.textAlign="center";x.fillText(it.qty,x0+col[0]+col[1]/2,y+39);x.fillText(it.left,x0+col[0]+col[1]+col[2]/2,y+39);x.textAlign="left";});
+ let ny=y0+64+ITEMS.length*rowH+30;x.fillStyle="#f5edda";roundRect(x,55,ny,total,100,14);x.fill();x.strokeStyle="#c99b3c";x.lineWidth=2;x.stroke();x.fillStyle="#102b54";x.font="bold 28px 'Noto Sans Gurmukhi', sans-serif";x.fillText("ਨੋਟ:",78,ny+43);x.font="24px 'Noto Sans Gurmukhi', sans-serif";x.fillText(r.notes||"",170,ny+43);
+ x.fillStyle="#657184";x.font="18px sans-serif";x.textAlign="center";x.fillText("ਸਮਾਨ ਦਾ ਹਿਸਾਬ",W/2,H-48);
+ return c;
+}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+async function makeImage(share=false){const r=save()||getRecord();if(!r.name)return;const c=drawPunjabiImage(r);const blob=await new Promise(res=>c.toBlob(res,"image/png"));const file=new File([blob],(r.name.replace(/[^\p{L}\p{N}-]/gu,"_")||"record")+"_samaan.png",{type:"image/png"});if(share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"ਸਮਾਨ ਦਾ ਹਿਸਾਬ",text:"ਗਾਹਕ ਦੇ ਸਮਾਨ ਦਾ ਰਿਕਾਰਡ"});$("status").textContent="ਸ਼ੇਅਰ ਮੀਨੂ ਖੁੱਲ੍ਹ ਗਿਆ।";return;}catch(e){}}const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);$("status").textContent="ਇਮੇਜ ਡਾਊਨਲੋਡ ਹੋ ਗਈ।";}
+$("save").onclick=save;$("image").onclick=()=>makeImage(false);$("share").onclick=()=>makeImage(true);$("new").onclick=clearForm;$("clear").onclick=()=>{if(confirm("ਫਾਰਮ ਖਾਲੀ ਕਰਨਾ ਹੈ?"))clearForm();};
+renderItems();renderSaved();
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script>
+</body></html>
