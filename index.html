@@ -75,6 +75,29 @@ footer{text-align:center;color:#678076;font-size:12px;padding:12px}
 </section>
 </main>
 <footer>ਤੁਹਾਡਾ ਸਮਾਨ ਰਿਕਾਰਡ • Offline PWA</footer>
+
+<section class="panel hidden" id="customerShare">
+  <h2 style="text-align:center">ਸਮਾਨ ਦਾ ਹਿਸਾਬ</h2>
+  <div id="sharedRecord"></div>
+  <div class="actions no-print">
+    <button onclick="downloadSharedCSV()">ਲਿਸਟ ਡਾਊਨਲੋਡ</button>
+    <button class="secondary" onclick="window.print()">PDF / ਪ੍ਰਿੰਟ</button>
+  </div>
+  <p class="small">ਇਹ ਗਾਹਕ ਲਈ ਸਿਰਫ਼ ਵੇਖਣ ਅਤੇ ਡਾਊਨਲੋਡ ਕਰਨ ਵਾਲੀ ਲਿਸਟ ਹੈ।</p>
+</section>
+<section class="panel hidden no-print" id="recordQR">
+  <h2 style="text-align:center">ਗਾਹਕ ਲਈ QR ਕੋਡ</h2>
+  <p class="small">ਗਾਹਕ QR ਸਕੈਨ ਕਰਕੇ ਇਹ ਸਮਾਨ ਲਿਸਟ ਖੋਲ੍ਹ ਸਕਦਾ ਹੈ। ਤੁਹਾਡਾ ਫੋਨ ਨੰਬਰ QR ਵਿੱਚ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ।</p>
+  <div id="recordQRCanvas" style="display:flex;justify-content:center;overflow:auto;padding:10px"></div>
+  <div class="actions">
+    <button onclick="downloadRecordQR()">QR ਤਸਵੀਰ ਡਾਊਨਲੋਡ</button>
+    <button class="secondary" onclick="copyRecordQRLink()">ਲਿੰਕ ਕਾਪੀ</button>
+    <button class="secondary" onclick="closeRecordQR()">ਬੰਦ ਕਰੋ</button>
+  </div>
+  <p class="small" id="recordQRNote"></p>
+</section>
+
+<script src="./qrcode-core.js"></script>
 <script>
 const itemNames=["ਦੇਗੇ","ਚੌਰਸ ਥਾਲ","ਗੋਲ ਥਾਲ","ਚਮਚ","ਗਲਾਸ","ਕੜਛੀਆਂ","ਪਲ੍ਹੇ","ਜੱਗ","ਭੱਠੀ","ਸਟੈਂਡ ਵਾਲੀ ਭੱਠੀ","ਰੋਟੀ ਵਾਲੀ ਭੱਠੀ","ਕੜਾਹੀ","ਖੁਰਚਣਾ","ਕੇਤਲੀ","ਚਾਹ ਵਾਲੀ ਕੇਤਲੀ","ਪਰਾਂਤ","ਦਰੀਆਂ","ਗੱਦੇ","ਚਾਨਣੀ"];
 const KEY="punjabiSamaanRecords_v2";let records=JSON.parse(localStorage.getItem(KEY)||"[]");let editingId=null;
@@ -91,16 +114,83 @@ function clearForm(){editingId=null;$("formTitle").textContent="ਨਵਾਂ ਰ
 function editRecord(id){let x=records.find(r=>r.id===id);if(!x)return;editingId=id;$("formTitle").textContent="ਰਿਕਾਰਡ ਸੋਧੋ";$("admin").value=x.admin||"Admin 1";$("customer").value=x.name;$("phone").value=x.phone;$("function").value=x.fn;$("recordDate").value=x.date;$("notes").value=x.notes||"";makeRows(x.items);window.scrollTo({top:0,behavior:"smooth"})}
 function deleteRecord(id){if(!confirm("ਕੀ ਇਹ ਰਿਕਾਰਡ ਪੱਕੇ ਤੌਰ ਤੇ ਮਿਟਾਉਣਾ ਹੈ?"))return;records=records.filter(r=>r.id!==id);persist();renderRecords()}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderRecords(){let q=$("search").value.toLowerCase().trim();let list=records.filter(r=>(r.name+" "+r.phone).toLowerCase().includes(q));$("records").innerHTML=list.length?list.map(r=>`<div class="record"><strong>${esc(r.name)}</strong><div class="meta">${esc(r.phone)} • ${esc(r.fn)} • ${esc(r.date)} • ${esc(r.admin||"Admin 1")} • ${esc(r.savedAt||"")}</div><div class="record-actions"><button onclick="editRecord('${r.id}')">ਸੋਧੋ</button><button class="secondary" onclick="makeImage('${r.id}')">PNG ਇਮੇਜ</button><button class="secondary" onclick="makePDF('${r.id}')">PDF / Print</button><button class="danger" onclick="deleteRecord('${r.id}')">ਮਿਟਾਓ</button></div></div>`).join(""):'<p class="small">ਹਾਲੇ ਕੋਈ ਰਿਕਾਰਡ ਨਹੀਂ।</p>'}
+function renderRecords(){let q=$("search").value.toLowerCase().trim();let list=records.filter(r=>(r.name+" "+r.phone).toLowerCase().includes(q));$("records").innerHTML=list.length?list.map(r=>`<div class="record"><strong>${esc(r.name)}</strong><div class="meta">${esc(r.phone)} • ${esc(r.fn)} • ${esc(r.date)} • ${esc(r.admin||"Admin 1")} • ${esc(r.savedAt||"")}</div><div class="record-actions"><button onclick="editRecord('${r.id}')">ਸੋਧੋ</button><button class="secondary" onclick="makeImage('${r.id}')">PNG ਇਮੇਜ</button><button class="secondary" onclick="makePDF('${r.id}')">PDF / Print</button><button class="secondary" onclick="makeRecordQR('${r.id}')">QR ਕੋਡ</button><button class="danger" onclick="deleteRecord('${r.id}')">ਮਿਟਾਓ</button></div></div>`).join(""):'<p class="small">ਹਾਲੇ ਕੋਈ ਰਿਕਾਰਡ ਨਹੀਂ।</p>'}
 function backup(){let blob=new Blob([JSON.stringify({app:"Punjabi Samaan Record",version:2,exportedAt:new Date().toISOString(),records},null,2)],{type:"application/json"});download(blob,"Punjabi_Samaan_Backup_"+today()+".json")}
 async function shareBackup(){let payload={app:"Punjabi Samaan Record",version:3,exportedAt:new Date().toISOString(),records};let blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});let file=new File([blob],"Punjabi_Samaan_Transfer_"+today()+".json",{type:"application/json"});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:"Punjabi Samaan Records",text:"ਦੂਜੇ Admin ਲਈ ਸਮਾਨ ਰਿਕਾਰਡ ਬੈਕਅੱਪ",files:[file]})}else{download(blob,file.name);alert("ਫਾਈਲ ਡਾਊਨਲੋਡ ਹੋ ਗਈ। ਹੁਣ Bluetooth / Quick Share ਰਾਹੀਂ ਦੂਜੇ ਫੋਨ ਤੇ ਭੇਜੋ।")}}catch(err){if(err.name!=="AbortError")alert("Share ਨਹੀਂ ਹੋ ਸਕਿਆ। ਬੈਕਅੱਪ ਡਾਊਨਲੋਡ ਕਰਕੇ Bluetooth ਰਾਹੀਂ ਭੇਜੋ।")}}
 function restoreBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let data=JSON.parse(rd.result),arr=Array.isArray(data)?data:data.records;if(!Array.isArray(arr))throw Error();if(!confirm("ਬੈਕਅੱਪ ਦੇ "+arr.length+" ਰਿਕਾਰਡ ਮੌਜੂਦਾ ਰਿਕਾਰਡਾਂ ਨਾਲ ਜੋੜਨੇ ਹਨ?"))return;let ids=new Set(records.map(x=>x.id));let added=0,updated=0,conflicts=0;arr.forEach(incoming=>{let ix=records.findIndex(x=>x.id===incoming.id);if(ix<0){records.push(incoming);added++;}else{let local=records[ix];let lt=Date.parse(local.updatedAt||local.createdAt||0),it=Date.parse(incoming.updatedAt||incoming.createdAt||0);if(JSON.stringify(local)!==JSON.stringify(incoming)){if(it>lt){records[ix]=incoming;updated++;}else if(it===lt){let copy={...incoming,id:incoming.id+"-import-"+Date.now()+"-"+Math.random().toString(36).slice(2,5),name:incoming.name+" (ਦੂਜੇ Admin ਦੀ ਕਾਪੀ)"};records.push(copy);conflicts++;}}}});persist();renderRecords();alert(`Import ਪੂਰਾ। ਨਵੇਂ: ${added}, ਅੱਪਡੇਟ: ${updated}, ਵੱਖਰੀਆਂ ਕਾਪੀਆਂ: ${conflicts}।`)}catch{alert("ਇਹ ਸਹੀ ਬੈਕਅੱਪ JSON ਫਾਈਲ ਨਹੀਂ ਹੈ।")}e.target.value=""};rd.readAsText(f)}
 function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+
+let lastRecordQRLink="";
+function bytesToB64Url(text){
+  const bytes=new TextEncoder().encode(text);let bin="";
+  bytes.forEach(b=>bin+=String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64UrlToText(s){
+  s=s.replace(/-/g,"+").replace(/_/g,"/");
+  while(s.length%4)s+="=";
+  const bin=atob(s),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function makeRecordQR(id){
+  const r=records.find(x=>x.id===id);if(!r)return;
+  const publicRecord={name:r.name||"",fn:r.fn||"",date:r.date||"",notes:r.notes||"",items:r.items||{}};
+  const link=location.origin+location.pathname+"#customer="+bytesToB64Url(JSON.stringify(publicRecord));
+  if(link.length>2900){alert("ਇਸ ਰਿਕਾਰਡ ਦਾ ਡਾਟਾ QR ਦੀ ਸੀਮਾ ਤੋਂ ਵੱਧ ਹੈ। PNG ਇਮੇਜ ਜਾਂ PDF ਸਾਂਝੀ ਕਰੋ।");return;}
+  try{
+    const qr=new QRCodeCore(-1,1);qr.addData(link);qr.make();
+    const n=qr.getModuleCount(),scale=Math.max(3,Math.min(7,420/(n+8))),margin=4;
+    const c=document.createElement("canvas");c.width=c.height=(n+margin*2)*scale;
+    const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle="#000";
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))ctx.fillRect((x+margin)*scale,(y+margin)*scale,scale,scale);
+    $("recordQRCanvas").innerHTML="";$("recordQRCanvas").append(c);
+    $("recordQR").classList.remove("hidden");lastRecordQRLink=link;
+    $("recordQRNote").textContent="QR ਕੋਡ Admin ਦੇ ਫੋਨ 'ਤੇ ਬਿਨਾਂ Internet ਬਣਦਾ ਹੈ। ਗਾਹਕ ਨੂੰ ਲਿਸਟ ਖੋਲ੍ਹਣ ਲਈ Internet ਚਾਹੀਦਾ ਹੈ।";
+    $("recordQR").scrollIntoView({behavior:"smooth",block:"center"});
+  }catch(e){alert("QR ਕੋਡ ਨਹੀਂ ਬਣ ਸਕਿਆ। PNG ਇਮੇਜ ਜਾਂ PDF ਵਰਤੋ।");}
+}
+function downloadRecordQR(){
+  const c=$("recordQRCanvas").querySelector("canvas");if(!c)return;
+  c.toBlob(b=>download(b,"Samaan_QR.png"));
+}
+async function copyRecordQRLink(){
+  if(!lastRecordQRLink)return;
+  try{await navigator.clipboard.writeText(lastRecordQRLink);alert("ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ।");}
+  catch(e){prompt("ਲਿੰਕ ਕਾਪੀ ਕਰੋ",lastRecordQRLink);}
+}
+function closeRecordQR(){$("recordQR").classList.add("hidden");}
+function renderSharedRecord(r){
+  document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+  $("customerShare").classList.remove("hidden");
+  const names=Object.keys(r.items||{}),ordered=names.length?names:itemNames;
+  const rows=ordered.map(n=>{
+    const it=r.items?.[n]||{};
+    return `<tr><td>${it.returned?"✓":"✗"}</td><td>${esc(n)}</td><td>${esc(it.qty||"—")}</td><td>${esc(it.remaining||"—")}</td></tr>`;
+  }).join("");
+  $("sharedRecord").innerHTML=`<p><b>ਨਾਮ:</b> ${esc(r.name||"")}</p>
+    <p><b>ਫੰਕਸ਼ਨ:</b> ${esc(r.fn||"")} &nbsp; <b>ਤਾਰੀਖ:</b> ${esc(r.date||"")}</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>✓ / ✗</th><th>ਸਮਾਨ</th><th>ਮਾਤਰਾ</th><th>ਬਚਿਆ ਸਮਾਨ</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p><b>ਨੋਟ:</b> ${esc(r.notes||"—")}</p>`;
+  document.title="ਸਮਾਨ ਦਾ ਹਿਸਾਬ";
+}
+function downloadSharedCSV(){
+  let r;try{r=JSON.parse(b64UrlToText(location.hash.slice("#customer=".length)));}catch(e){alert("ਲਿਸਟ ਨਹੀਂ ਖੁੱਲ੍ਹੀ।");return;}
+  const rows=[["ਸਮਾਨ ਦਾ ਹਿਸਾਬ"],["ਨਾਮ",r.name],["ਫੰਕਸ਼ਨ",r.fn],["ਤਾਰੀਖ",r.date],[],["ਵਾਪਸ","ਸਮਾਨ","ਮਾਤਰਾ","ਬਚਿਆ ਸਮਾਨ"]];
+  Object.keys(r.items||{}).forEach(n=>{const it=r.items[n]||{};rows.push([it.returned?"✓":"✗",n,it.qty||"",it.remaining||""]);});
+  rows.push([],["ਨੋਟ",r.notes||""]);
+  const csv="\ufeff"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  download(new Blob([csv],{type:"text/csv;charset=utf-8"}),"Samaan_Customer_List.csv");
+}
+
 function makeImage(id){let r=records.find(x=>x.id===id);if(!r)return;let scale=2,w=1000,rowH=58,top=330,h=top+itemNames.length*rowH+100,c=document.createElement("canvas");c.width=w*scale;c.height=h*scale;let ctx=c.getContext("2d");ctx.scale(scale,scale);ctx.fillStyle="#f5faf6";ctx.fillRect(0,0,w,h);ctx.fillStyle="#155e4b";ctx.fillRect(0,0,w,125);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 46px system-ui, sans-serif";ctx.fillText("ਸਮਾਨ ਦਾ ਹਿਸਾਬ",w/2,78);ctx.textAlign="left";ctx.fillStyle="#18352a";ctx.font="bold 28px system-ui";ctx.fillText("ਨਾਮ: "+r.name,55,180);ctx.font="24px system-ui";ctx.fillText("ਫੋਨ: "+(r.phone||"—"),55,225);ctx.fillText("ਫੰਕਸ਼ਨ: "+r.fn+"     ਤਾਰੀਖ: "+r.date,55,270);ctx.font="20px system-ui";ctx.fillText("Admin: "+(r.admin||"Admin 1"),55,305);
 let y=top;ctx.fillStyle="#dcefe4";ctx.fillRect(45,y,w-90,rowH);ctx.fillStyle="#155e4b";ctx.font="bold 25px system-ui";ctx.textAlign="left";ctx.fillText("✓ / ✗",65,y+38);ctx.fillText("ਸਮਾਨ",160,y+38);ctx.textAlign="center";ctx.fillText("ਮਾਤਰਾ",650,y+38);ctx.fillText("ਬਚਿਆ ਸਮਾਨ",850,y+38);y+=rowH;
 ctx.font="23px system-ui";itemNames.forEach((n,i)=>{ctx.fillStyle=i%2?"#ffffff":"#eef6f0";ctx.fillRect(45,y,w-90,rowH);ctx.fillStyle="#20372c";ctx.textAlign="left";ctx.fillText(r.items?.[n]?.returned?"✓":"✗",75,y+37);ctx.fillText(n,160,y+37);ctx.textAlign="center";ctx.fillText(r.items?.[n]?.qty||"—",650,y+37);ctx.fillText(r.items?.[n]?.remaining||"—",850,y+37);ctx.strokeStyle="#d3e2d8";ctx.beginPath();ctx.moveTo(45,y+rowH);ctx.lineTo(w-45,y+rowH);ctx.stroke();y+=rowH});if(r.notes){ctx.textAlign="left";ctx.font="22px system-ui";ctx.fillText("ਨੋਟ: "+r.notes,55,y+45)}c.toBlob(b=>download(b,"Samaan_"+r.name.replace(/[^\p{L}\p{N}]+/gu,"_")+".png"))}
 function makePDF(id){let r=records.find(x=>x.id===id);if(!r)return;let rows=itemNames.map(n=>`<tr><td>${r.items?.[n]?.returned?"✓":"✗"}</td><td>${esc(n)}</td><td>${esc(r.items?.[n]?.qty||"—")}</td><td>${esc(r.items?.[n]?.remaining||"—")}</td></tr>`).join("");let win=window.open("","_blank");if(!win){alert("PDF ਲਈ browser pop-up ਦੀ permission ਦਿਓ।");return}win.document.write(`<!doctype html><html lang="pa"><meta charset="utf-8"><title>ਸਮਾਨ ਦਾ ਹਿਸਾਬ</title><style>body{font-family:system-ui,'Noto Sans Gurmukhi',sans-serif;padding:24px;color:#18352a}h1{text-align:center;color:#155e4b}p{font-size:15px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #b9cfc1;padding:8px;text-align:center}th{background:#e5f2e9}td:first-child{text-align:left}@page{size:A4;margin:15mm}</style><h1>ਸਮਾਨ ਦਾ ਹਿਸਾਬ</h1><p><b>ਨਾਮ:</b> ${esc(r.name)} &nbsp; <b>ਫੋਨ:</b> ${esc(r.phone||"—")}</p><p><b>ਫੰਕਸ਼ਨ:</b> ${esc(r.fn)} &nbsp; <b>ਤਾਰੀਖ:</b> ${esc(r.date)}</p><table><thead><tr><th>✓ / ✗</th><th>ਸਮਾਨ</th><th>ਮਾਤਰਾ</th><th>ਬਚਿਆ ਸਮਾਨ</th></tr></thead><tbody>${rows}</tbody></table><p><b>ਨੋਟ:</b> ${esc(r.notes||"—")}</p><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></html>`);win.document.close()}
-makeRows();$("recordDate").value=today();renderRecords();
+if(location.hash.startsWith("#customer=")){
+  try{renderSharedRecord(JSON.parse(b64UrlToText(location.hash.slice("#customer=".length))));}
+  catch(e){alert("QR ਲਿਸਟ ਖੋਲ੍ਹਣ ਵਿੱਚ ਗਲਤੀ ਆਈ।");}
+}else{makeRows();$("recordDate").value=today();renderRecords();}
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
 </body></html>
