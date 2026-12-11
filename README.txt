@@ -1,22 +1,29 @@
-# Punjabi Samaan Record — Offline Android install
+Punjabi Samaan Record – Improved Offline PWA
 
-This is an offline-first installable web app (PWA), not a compiled APK.
+Files:
+- index.html
+- manifest.webmanifest
+- sw.js
+- icon.svg
 
-## Install on Android
-1. Upload the contents of this folder to an HTTPS website (for example, your own hosting).
-2. Open that HTTPS address in Chrome on your Android phone.
-3. Open Chrome menu (⋮) → **Install app** or **Add to Home screen**.
-4. Open the installed app once while online. The service worker caches the app.
-5. After that, the app can be used offline. Customer records are stored locally in that phone/browser.
+Features:
+1. Clean Punjabi interface and Gurmukhi labels.
+2. Search records by customer name or phone.
+3. Date automatically filled; can be changed.
+4. Edit and delete saved records.
+5. JSON backup and restore.
+6. Create PNG record image.
+7. PDF: open a saved record and choose PDF / Print, then use Android/Chrome "Save as PDF".
 
-## Features
-- Punjabi customer name, phone, function and notes
-- 19 standard inventory items, quantity and remaining quantity
-- Save, reopen, edit and delete customer records
-- Generate a PNG image and use Android's share sheet / WhatsApp
-- Offline use after first successful load
+Install/update:
+1. Extract this ZIP.
+2. Upload/replace all four files in the ROOT of the same GitHub Pages repository.
+3. Commit changes and wait for GitHub Pages to publish.
+4. On Android, open the same Pages URL in Chrome, refresh. If the old version remains, close the app, open Chrome site settings for the Pages site and clear cache/site data only after exporting a backup; then reload and install/add to Home screen again if needed.
+5. After one successful online load, the app shell works offline.
 
-## Important
-- Records stay on this device. Clearing Chrome/site data or uninstalling may erase them.
-- Use **Generate Image** or **Share** to keep/send a copy of important records.
-- A true APK has not been compiled in this package. For a signed APK, open this project as a PWA in Android Studio/Bubblewrap or wrap it in a native Android WebView project.
+IMPORTANT:
+- Records are stored locally in this browser/app installation. Export JSON backup regularly.
+- PNG uses the device's browser font shaping. Gurmukhi rendering can vary by Android/browser font support.
+- PDF action uses the browser print dialog; choose "Save as PDF".
+- Do not delete old records or clear app data without a backup.
